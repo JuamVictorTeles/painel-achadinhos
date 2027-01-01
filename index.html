@@ -66,18 +66,14 @@ footer{text-align:center;color:#8a99a8;font-size:.78rem;padding:26px 14px 34px;m
   <p>Ofertas verificadas de casa, cozinha e utilidades</p>
   <div class="filtros">
     <input id="busca" type="search" placeholder="Buscar oferta..." autocomplete="off" aria-label="Buscar oferta">
-    <select id="f-categoria" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
-    <select id="f-loja" aria-label="Filtrar por loja"><option value="">Todas as lojas</option></select>
+    <select id="f-categoria" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option><option value="Beleza e Cuidado">Beleza e Cuidado</option></select>
+    <select id="f-loja" aria-label="Filtrar por loja"><option value="">Todas as lojas</option><option value="Amazon">Amazon</option></select>
   </div>
 </header>
 <main>
-<div id="contagem">0 oferta(s) verificada(s)</div>
+<div id="contagem">1 oferta(s) verificada(s)</div>
 <div id="grade">
-<div id="vazio">
-  <h2>Nenhuma oferta ativa agora</h2>
-  <p>As melhores ofertas verificadas aparecem aqui.</p>
-  <a class="btn" style="max-width:340px;margin:0 auto" href="https://t.me/rlofertas" target="_blank" rel="noopener">Receber as ofertas no Telegram</a>
-</div>
+<article class="card"><span class="selo">-43%</span><a href="oferta/refil-locao-hidratante-corporal-3-ceramidas-120h-cerave-237ml.html"><img loading="lazy" src="https://achadinhosrisoletivo.netlify.app/fotos/c85243965814.jpg" alt="Refil Loção Hidratante Corporal 3 Ceramidas 120h CeraVe 237ml"></a><div class="info"><h2 class="titulo"><a href="oferta/refil-locao-hidratante-corporal-3-ceramidas-120h-cerave-237ml.html">Refil Loção Hidratante Corporal 3 Ceramidas 120h CeraVe 237ml</a></h2><div class="preco-antigo">R$ 84,00</div><div class="preco">R$ 47,99</div><div class="meta">Amazon · Beleza e Cuidado</div><div class="verificado">Verificado em 01/01/2027</div><a class="btn" href="oferta/refil-locao-hidratante-corporal-3-ceramidas-120h-cerave-237ml.html">Ver oferta</a></div></article>
 </div>
 <div id="sem-resultado">
   <h2>Nenhuma oferta encontrada</h2>
@@ -95,7 +91,7 @@ const fLoja = document.getElementById('f-loja');
 const contagem = document.getElementById('contagem');
 const semRes = document.getElementById('sem-resultado');
 const inicial = grade.innerHTML;
-const totalInicial = 0;
+const totalInicial = 1;
 function fmtPreco(v) {
   if (!v) return '';
   return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
