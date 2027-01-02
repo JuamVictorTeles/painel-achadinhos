@@ -32,6 +32,22 @@
   "expira_em": "2027-01-05"
  },
  {
+  "titulo": "TESTE PAINEL Apagar Produto Ficticio",
+  "slug": "teste-painel-apagar-produto-ficticio-3",
+  "pagina": "oferta/teste-painel-apagar-produto-ficticio-3.html",
+  "loja": "Amazon",
+  "categoria": "Teste",
+  "preco": 10.0,
+  "preco_antigo": 20.0,
+  "desconto_pct": 50,
+  "link_afiliado": "https://www.amazon.com.br/?tag=rlofertas-20",
+  "url_site": "https://www.amazon.com.br/",
+  "imagem": "",
+  "texto": "Oferta de teste do painel, será removida.",
+  "verificado_em": "2027-01-02",
+  "expira_em": "2027-01-05"
+ },
+ {
   "titulo": "Refil Loção Hidratante Corporal 3 Ceramidas 120h CeraVe 237ml",
   "slug": "refil-locao-hidratante-corporal-3-ceramidas-120h-cerave-237ml",
   "pagina": "oferta/refil-locao-hidratante-corporal-3-ceramidas-120h-cerave-237ml.html",
