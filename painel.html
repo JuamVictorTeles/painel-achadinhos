@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel RL Ofertas</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f9;color:#16283c}
+.topo{background:#0a2540;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topo .nome{font-weight:800;font-size:19px}
+.topo .nome span{color:#ff7a1a}
+.topo .dir{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px}
+button{cursor:pointer;border:0;border-radius:8px;padding:8px 13px;font-size:14px;background:#e7edf4;color:#0a2540}
+button.primario{background:#ff7a1a;color:#fff;font-weight:700}
+button.perigo{background:#fdecec;color:#a11}
+button:disabled{opacity:.55;cursor:wait}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #c9d4e0;border-radius:8px;font-size:14px;background:#fff}
+label{font-size:12.5px;font-weight:600;color:#40536a;display:block;margin:10px 0 4px}
+.login-wrap{max-width:360px;margin:9vh auto;background:#fff;border-radius:14px;padding:24px;box-shadow:0 4px 24px rgba(10,37,64,.12)}
+.login-wrap h1{font-size:20px;margin-bottom:4px}
+.login-wrap p{font-size:13.5px;color:#5a6b7f;margin-bottom:8px}
+main{max-width:1060px;margin:0 auto;padding:16px}
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.abas button.ativa{background:#0a2540;color:#fff;font-weight:700}
+.cartao{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(10,37,64,.07)}
+.cartao h2{font-size:16.5px;margin-bottom:10px}
+.cartao h3{font-size:14.5px;margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.num{background:#f0f4f9;border-radius:10px;padding:12px}
+.num b{display:block;font-size:21px;color:#0a2540}
+.num span{font-size:12.5px;color:#5a6b7f}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e6ecf2;vertical-align:top}
+th{color:#40536a;font-size:12.5px}
+.oferta{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #e6ecf2}
+.oferta img{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#eef2f6}
+.oferta .info{flex:1;min-width:0}
+.oferta .tit{font-weight:700;font-size:14.5px}
+.oferta .det{font-size:12.5px;color:#5a6b7f;margin-top:2px}
+.oferta .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.oferta .acoes button{padding:5px 9px;font-size:12.5px}
+.selo{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:700}
+.selo.ativa{background:#e2f4e5;color:#177245}
+.selo.expirada{background:#fdecec;color:#a11}
+.selo.desativada{background:#e7edf4;color:#40536a}
+.filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:6px}
+@media(max-width:720px){.filtros{grid-template-columns:1fr 1fr}}
+.aviso{background:#fff7ec;border:1px solid #ffd9ae;border-radius:10px;padding:12px;font-size:13.5px;margin-bottom:12px}
+.mut{color:#5a6b7f;font-size:13px}
+pre{white-space:pre-wrap;font-size:12.5px;background:#f7fafc;border-radius:8px;padding:10px;max-height:300px;overflow:auto}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0a2540;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none;z-index:50;max-width:92vw;text-align:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:720px){.form-grid{grid-template-columns:1fr}}
+.escondido{display:none}
+a{color:#0a5cad}
+</style>
+</head>
+<body>
+
+<div id="tela-login" class="login-wrap escondido">
+  <h1>Painel RL Ofertas</h1>
+  <p>Controle interno do site sovinaria.com.br. Acesso restrito.</p>
+  <form id="form-login">
+    <label for="usuario">Usuário</label>
+    <input id="usuario" autocomplete="username" required>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <p id="login-erro" class="mut" style="color:#a11;margin-top:8px"></p>
+    <button class="primario" type="submit" style="width:100%;margin-top:12px">Entrar</button>
+  </form>
+</div>
+
+<div id="tela-app" class="escondido">
+  <header class="topo">
+    <div class="nome">RL <span>Ofertas</span> · Painel</div>
+    <div class="dir">
+      <span id="snapshot-info"></span>
+      <button id="btn-atualizar" type="button">Atualizar</button>
+      <button id="btn-sair" type="button">Sair</button>
+    </div>
+  </header>
+  <main>
+    <nav class="abas" id="abas">
+      <button data-aba="ofertas" class="ativa" type="button">Ofertas</button>
+      <button data-aba="telegram" type="button">Telegram</button>
+      <button data-aba="metricas" type="button">Métricas</button>
+      <button data-aba="trafego" type="button">Tráfego</button>
+      <button data-aba="crescimento" type="button">Crescimento</button>
+      <button data-aba="comentarios" type="button">Comentários</button>
+      <button data-aba="seguranca" type="button">Segurança</button>
+    </nav>
+
+    <section id="aba-ofertas">
+      <div class="cartao">
+        <div class="filtros">
+          <input id="busca" placeholder="Buscar por título">
+          <select id="filtro-loja"><option value="">Todas as lojas</option></select>
+          <select id="filtro-categoria"><option value="">Todas as categorias</option></select>
+          <select id="filtro-status">
+            <option value="">Todos os status</option>
+            <option value="ativa">Ativas</option>
+            <option value="expirada">Expiradas</option>
+            <option value="desativada">Desativadas</option>
+          </select>
+          <button class="primario" id="btn-nova" type="button">Nova oferta</button>
+        </div>
+        <p class="mut" id="ofertas-resumo"></p>
+        <div id="lista-ofertas"></div>
+      </div>
+      <div class="cartao escondido" id="cartao-form">
+        <h2 id="form-titulo">Nova oferta</h2>
+        <form id="form-oferta">
+          <input type="hidden" id="f-id">
+          <div class="form-grid">
+            <div><label for="f-titulo">Título</label><input id="f-titulo" required></div>
+            <div><label for="f-loja">Loja</label><input id="f-loja" required></div>
+            <div><label for="f-categoria">Categoria</label><input id="f-categoria"></div>
+            <div><label for="f-expira">Validade (expira em)</label><input id="f-expira" type="date"></div>
+            <div><label for="f-preco">Preço atual (R$)</label><input id="f-preco" type="number" step="0.01" min="0" required></div>
+            <div><label for="f-antigo">Preço de referência (R$)</label><input id="f-antigo" type="number" step="0.01" min="0"></div>
+            <div><label for="f-link">Link de afiliado</label><input id="f-link" type="url"></div>
+            <div><label for="f-urlsite">Link da loja (sem afiliado)</label><input id="f-urlsite" type="url"></div>
+            <div><label for="f-imagem">Imagem (URL ou caminho fotos/...)</label><input id="f-imagem"></div>
+            <div><label for="f-ativa">Status</label>
+              <select id="f-ativa"><option value="1">Ativa</option><option value="0">Desativada</option></select></div>
+          </div>
+          <label for="f-texto">Texto da oferta</label>
+          <textarea id="f-texto" rows="3"></textarea>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="primario" type="submit">Salvar</button>
+            <button type="button" id="form-cancelar">Cancelar</button>
+          </div>
+          <p class="mut" style="margin-top:8px">Ao salvar, a mudança entra na fila e aparece no site em poucos minutos, na próxima sincronização.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="aba-telegram" class="escondido">
+      <div class="cartao">
+        <h2>Canal no Telegram</h2>
+        <p class="mut">Postar uma oferta específica: use o botão Postar no Telegram na aba Ofertas. Aqui você envia uma mensagem livre ao canal e fixa uma mensagem pelo número dela.</p>
+        <label for="tg-texto">Mensagem livre para o canal @rlofertas</label>
+        <textarea id="tg-texto" rows="4" placeholder="Escreva a mensagem"></textarea>
+        <button class="primario" id="tg-enviar" type="button" style="margin-top:10px">Enviar ao canal</button>
+        <h3>Fixar mensagem</h3>
+        <label for="tg-fixar-id">Número da mensagem (message_id)</label>
+        <input id="tg-fixar-id" type="number" min="1" style="max-width:220px">
+        <button id="tg-fixar" type="button" style="margin-top:10px">Fixar</button>
+      </div>
+    </section>
+
+    <section id="aba-metricas" class="escondido">
+      <div class="cartao"><h2>Resumo</h2><div class="grid" id="metricas-cards"></div></div>
+      <div class="cartao"><h2>Ofertas por loja e categoria</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" id="metricas-tabelas"></div>
+      </div>
+      <div class="cartao"><h2>Cliques de saída e comissão estimada por oferta</h2>
+        <p class="mut">Cliques medidos pelo próprio site no botão Ver oferta. A comissão é uma estimativa: cliques multiplicados pelo preço e pela taxa da loja. Sem taxa cadastrada ou sem cliques medidos, aparece sem dados. Nada aqui é venda confirmada; venda e comissão reais ficam nos painéis das lojas.</p>
+        <div id="taxas-box"></div>
+        <div id="comissao-box" style="margin-top:10px"></div>
+      </div>
+      <div class="cartao"><h2>Descartes de hoje (curadoria)</h2><div id="descartes-box"></div></div>
+      <div class="cartao"><h2>Manutenção recente</h2><div id="manutencao-box"></div></div>
+      <div class="cartao"><h2>Métricas das plataformas de afiliados</h2><div id="afiliados-box"></div></div>
+    </section>
+
+    <section id="aba-trafego" class="escondido">
+      <div class="cartao"><h2>Origem do tráfego (cliques medidos no site)</h2>
+        <div class="grid" id="trafego-cards"></div>
+        <h3>De onde vem (referência do clique)</h3><div id="trafego-origem"></div>
+        <h3>Por país (pela rede de entrega)</h3><div id="trafego-pais"></div>
+        <h3>Páginas com mais cliques</h3><div id="trafego-paginas"></div>
+        <h3>Cliques recentes</h3><div id="trafego-recentes"></div>
+      </div>
+      <div class="cartao"><h2>Google</h2><div id="google-box"></div></div>
+    </section>
+
+    <section id="aba-crescimento" class="escondido">
+      <div class="cartao"><h2>Canal do Telegram</h2>
+        <div class="grid" id="crescimento-cards"></div>
+        <h3>Evolução de membros</h3><div id="crescimento-grafico"></div>
+      </div>
+      <div class="cartao"><h2>Links de convite por origem</h2><div id="convites-box"></div></div>
+      <div class="cartao"><h2>Google (orgânico)</h2><div id="crescimento-google"></div></div>
+    </section>
+
+    <section id="aba-comentarios" class="escondido">
+      <div class="cartao"><h2>Comentários do site</h2><div id="comentarios-box"></div></div>
+    </section>
+
+    <section id="aba-seguranca" class="escondido">
+      <div class="cartao"><h2>Proteções ligadas</h2>
+        <p class="mut">Login com limite de tentativas: depois de 5 falhas do mesmo endereço em 15 minutos, o acesso fica bloqueado por 15 minutos. A API só responde com sessão válida e usa cabeçalhos de segurança. Os comentários ficam atrás da Cloudflare e do limite nativo do sistema de comentários. O painel tem meta de não indexação e está fora do sitemap. Isto reduz o risco, sem prometer proteção absoluta.</p>
+      </div>
+      <div class="cartao"><h2>Tentativas de login recentes</h2><div id="tentativas-box"></div></div>
+      <div class="cartao"><h2>Registro de ações do painel</h2><div id="auditoria-box"></div></div>
+      <div class="cartao"><h2>Trocar a senha</h2>
+        <form id="form-senha" style="max-width:360px">
+          <label for="s-atual">Senha atual</label><input id="s-atual" type="password" autocomplete="current-password" required>
+          <label for="s-nova">Senha nova (10 ou mais caracteres)</label><input id="s-nova" type="password" autocomplete="new-password" required>
+          <button class="primario" type="submit" style="margin-top:12px">Trocar senha</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "https://painel-api.gcshop.site";
+let E = null;
+
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>{t.style.display="none"},4200); }
+function brl(v){ if(v===null||v===undefined||v==="") return "sem dados"; return "R$ "+Number(v).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function hojeISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function statusDe(o){ if(o.ativa===false) return "desativada"; if(o.expira_em && o.expira_em < hojeISO()) return "expirada"; return "ativa"; }
+
+async function api(path, opts={}){
+  const r = await fetch(API+path, Object.assign({credentials:"include", headers:{"Content-Type":"application/json"}}, opts));
+  if(r.status===401 && path!=="/api/login"){ mostrarLogin(); throw new Error("sessão expirada"); }
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.erro || ("HTTP "+r.status));
+  return j;
+}
+
+function mostrarLogin(){ document.getElementById("tela-login").classList.remove("escondido"); document.getElementById("tela-app").classList.add("escondido"); }
+function mostrarApp(){ document.getElementById("tela-login").classList.add("escondido"); document.getElementById("tela-app").classList.remove("escondido"); }
+
+document.getElementById("form-login").addEventListener("submit", async (ev)=>{
+  ev.preventDefault();
+  const erro=document.getElementById("login-erro"); erro.textContent="";
+  try{
+    await api("/api/login",{method:"POST", body:JSON.stringify({usuario:document.getElementById("usuario").value, senha:document.getElementById("senha").value})});
+    await carregar(); mostrarApp();
+  }catch(e){ erro.textContent = e.message==="Failed to fetch" ? "Não foi possível falar com a API. Tente de novo." : e.message; }
+});
+
+document.getElementById("btn-sair").addEventListener("click", async ()=>{ try{ await api("/api/logout",{method:"POST",body:"{}"}); }catch(e){} mostrarLogin(); });
+document.getElementById("btn-atualizar").addEventListener("click", async ()=>{ try{ await carregar(); toast("Dados atualizados."); }catch(e){ toast(e.message); } });
+
+document.getElementById("abas").addEventListener("click",(ev)=>{
+  const b=ev.target.closest("button[data-aba]"); if(!b) return;
+  document.querySelectorAll("#abas button").forEach(x=>x.classList.toggle("ativa", x===b));
+  ["ofertas","telegram","metricas","trafego","crescimento","comentarios","seguranca"].forEach(a=>{
+    document.getElementById("aba-"+a).classList.toggle("escondido", a!==b.dataset.aba);
+  });
+});
+
+async function carregar(){
+  E = await api("/api/estado");
+  const info=document.getElementById("snapshot-info");
+  info.textContent = E.snapshot_em ? ("Atualizado "+E.snapshot_em.replace("T"," ").slice(0,16)) : "";
+  preencherFiltros(); renderOfertas(); renderMetricas(); renderTrafego(); renderCrescimento(); renderComentarios(); renderSeguranca();
+}
+
+function preencherFiltros(){
+  const lojas=[...new Set(E.ofertas.map(o=>o.loja).filter(Boolean))].sort();
+  const cats=[...new Set(E.ofertas.map(o=>o.categoria).filter(Boolean))].sort();
+  const fl=document.getElementById("filtro-loja"), fc=document.getElementById("filtro-categoria");
+  const vl=fl.value, vc=fc.value;
+  fl.innerHTML='<option value="">Todas as lojas</option>'+lojas.map(l=>`<option>${esc(l)}</option>`).join("");
+  fc.innerHTML='<option value="">Todas as categorias</option>'+cats.map(l=>`<option>${esc(l)}</option>`).join("");
+  fl.value=vl; fc.value=vc;
+}
+
+function ofertasFiltradas(){
+  const q=document.getElementById("busca").value.toLowerCase();
+  const fl=document.getElementById("filtro-loja").value;
+  const fc=document.getElementById("filtro-categoria").value;
+  const fs=document.getElementById("filtro-status").value;
+  return E.ofertas.filter(o=>{
+    if(q && !(o.titulo||"").toLowerCase().includes(q)) return false;
+    if(fl && o.loja!==fl) return false;
+    if(fc && o.categoria!==fc) return false;
+    if(fs && statusDe(o)!==fs) return false;
+    return true;
+  });
+}
+
+function renderOfertas(){
+  const lista=ofertasFiltradas();
+  document.getElementById("ofertas-resumo").textContent = lista.length+" oferta(s) na lista, de "+E.ofertas.length+" no total. Mudanças entram na fila e refletem no site em poucos minutos.";
+  document.getElementById("lista-ofertas").innerHTML = lista.map(o=>{
+    const st=statusDe(o);
+    const img=o.imagem? (o.imagem.startsWith("http")? o.imagem : "https://sovinaria.com.br/"+o.imagem) : "";
+    return `<div class="oferta">
+      ${img?`<img src="${esc(img)}" alt="" loading="lazy">`:""}
+      <div class="info">
+        <div class="tit">${esc(o.titulo)} <span class="selo ${st}">${st}</span></div>
+        <div class="det">${esc(o.loja)} · ${esc(o.categoria)} · ${brl(o.preco)}${o.preco_antigo?` (antes ${brl(o.preco_antigo)})`:""} · expira ${esc(o.expira_em||"sem data")}${o._pagina?` · <a href="${esc(o._pagina)}" target="_blank" rel="noopener">ver página</a>`:""}</div>
+        <div class="acoes">
+          <button type="button" data-acao="editar" data-id="${esc(o._id)}">Editar</button>
+          <button type="button" data-acao="fixar" data-id="${esc(o._id)}">Fixar no topo</button>
+          <button type="button" data-acao="postar" data-id="${esc(o._id)}">Postar no Telegram</button>
+          ${st==="desativada"
+            ? `<button type="button" data-acao="ativar" data-id="${esc(o._id)}">Ativar</button>`
+            : `<button type="button" data-acao="desativar" data-id="${esc(o._id)}">Desativar</button>`}
+          <button type="button" class="perigo" data-acao="excluir" data-id="${esc(o._id)}">Excluir</button>
+        </div>
+      </div></div>`;
+  }).join("") || '<p class="mut">Nenhuma oferta neste filtro.</p>';
+}
+["busca","filtro-loja","filtro-categoria","filtro-status"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", renderOfertas);
+  document.getElementById(id).addEventListener("change", renderOfertas);
+});
+
+async function enviarOp(tipo, dados, msg){
+  await api("/api/ops",{method:"POST", body:JSON.stringify({tipo, dados})});
+  toast(msg || "Registrado. Aplica na próxima sincronização, em poucos minutos.");
+}
+
+document.getElementById("lista-ofertas").addEventListener("click", async (ev)=>{
+  const b=ev.target.closest("button[data-acao]"); if(!b) return;
+  const id=b.dataset.id, acao=b.dataset.acao;
+  const o=E.ofertas.find(x=>x._id===id);
+  try{
+    if(acao==="editar"){ abrirForm(o); }
+    else if(acao==="fixar"){ await enviarOp("fixar_oferta",{id}, "Oferta marcada para o topo. Aplica em poucos minutos."); }
+    else if(acao==="postar"){ await enviarOp("telegram_postar",{id}, "Postagem enfileirada para o canal. Aplica em poucos minutos."); }
+    else if(acao==="ativar"){ await enviarOp("ativar_oferta",{id}, "Ativação registrada."); }
+    else if(acao==="desativar"){ await enviarOp("desativar_oferta",{id}, "Desativação registrada."); }
+    else if(acao==="excluir"){ if(confirm("Excluir esta oferta do site?")) await enviarOp("excluir_oferta",{id}, "Exclusão registrada. Sai do site em poucos minutos."); }
+  }catch(e){ toast(e.message); }
+});
+
+function abrirForm(o){
+  document.getElementById("cartao-form").classList.remove("escondido");
+  document.getElementById("form-titulo").textContent = o? "Editar oferta" : "Nova oferta";
+  document.getElementById("f-id").value = o? o._id : "";
+  document.getElementById("f-titulo").value = o? (o.titulo||"") : "";
+  document.getElementById("f-loja").value = o? (o.loja||"") : "";
+  document.getElementById("f-categoria").value = o? (o.categoria||"") : "";
+  document.getElementById("f-expira").value = o? (o.expira_em||"") : "";
+  document.getElementById("f-preco").value = o? (o.preco??"") : "";
+  document.getElementById("f-antigo").value = o? (o.preco_antigo??"") : "";
+  document.getElementById("f-link").value = o? (o.link_afiliado||"") : "";
+  document.getElementById("f-urlsite").value = o? (o.url_site||"") : "";
+  document.getElementById("f-imagem").value = o? (o.imagem||"") : "";
+  document.getElementById("f-ativa").value = o && o.ativa===false ? "0" : "1";
+  document.getElementById("f-texto").value = o? (o.texto||"") : "";
+  document.getElementById("cartao-form").scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("btn-nova").addEventListener("click", ()=>abrirForm(null));
+document.getElementById("form-cancelar").addEventListener("click", ()=>document.getElementById("cartao-form").classList.add("escondido"));
+document.getElementById("form-oferta").addEventListener("submit", async (ev)=>{
+  ev.preventDefault();
+  const campos={
+    titulo:document.getElementById("f-titulo").value.trim(),
+    loja:document.getElementById("f-loja").value.trim(),
+    categoria:document.getElementById("f-categoria").value.trim(),
+    expira_em:document.getElementById("f-expira").value || null,
+    preco:parseFloat(document.getElementById("f-preco").value),
+    preco_antigo:parseFloat(document.getElementById("f-antigo").value) || null,
+    link_afiliado:document.getElementById("f-link").value.trim(),
+    url_site:document.getElementById("f-urlsite").value.trim(),
+    imagem:document.getElementById("f-imagem").value.trim(),
+    ativa:document.getElementById("f-ativa").value==="1",
+    texto:document.getElementById("f-texto").value.trim()
+  };
+  const id=document.getElementById("f-id").value;
+  try{
+    if(id) await enviarOp("editar_oferta",{id, campos}, "Edição registrada. Reflete no site em poucos minutos.");
+    else await enviarOp("criar_oferta",{campos}, "Oferta criada na fila. Entra no site em poucos minutos.");
+    document.getElementById("cartao-form").classList.add("escondido");
+  }catch(e){ toast(e.message); }
+});
+
+document.getElementById("tg-enviar").addEventListener("click", async ()=>{
+  const texto=document.getElementById("tg-texto").value.trim();
+  if(!texto){ toast("Escreva a mensagem primeiro."); return; }
+  try{ await enviarOp("telegram_mensagem",{texto}, "Mensagem enfileirada para o canal."); document.getElementById("tg-texto").value=""; }catch(e){ toast(e.message); }
+});
+document.getElementById("tg-fixar").addEventListener("click", async ()=>{
+  const mid=document.getElementById("tg-fixar-id").value;
+  if(!mid){ toast("Informe o número da mensagem."); return; }
+  try{ await enviarOp("telegram_fixar",{message_id:mid}, "Fixação enfileirada."); }catch(e){ toast(e.message); }
+});
+
+function tabela(pares){
+  if(!pares || !pares.length) return '<p class="mut">sem dados ainda</p>';
+  return "<table>"+pares.map(p=>`<tr><td>${esc(p[0])}</td><td style="text-align:right">${esc(p[1])}</td></tr>`).join("")+"</table>";
+}
+
+function renderMetricas(){
+  const m=E.metricas||{};
+  const cards=[
+    ["Ofertas ativas", m.ofertas_ativas], ["Total no catálogo", m.ofertas_total],
+    ["Publicadas hoje", m.publicadas_hoje], ["Publicadas na semana", m.publicadas_semana],
+    ["Pendências de link", m.pendencias_link], ["Descartes hoje", m.descartes_hoje_total],
+    ["Desativadas", m.ofertas_inativas], ["Expiradas", m.ofertas_expiradas]
+  ];
+  document.getElementById("metricas-cards").innerHTML = cards.map(c=>`<div class="num"><b>${c[1]??"sem dados"}</b><span>${c[0]}</span></div>`).join("");
+  const lojas=Object.entries(m.por_loja||{}).sort((a,b)=>b[1]-a[1]);
+  const cats=Object.entries(m.por_categoria||{}).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("metricas-tabelas").innerHTML =
+    "<div><h3>Por loja</h3>"+tabela(lojas)+"</div><div><h3>Por categoria</h3>"+tabela(cats)+"</div>";
+  const porSlug={}; E.ofertas.forEach(o=>{ if(o._slug) porSlug[o._slug]=o; });
+  const taxas=E.taxas||{};
+  const lojasTaxa=[...new Set(E.ofertas.map(o=>o.loja).filter(Boolean))].sort();
+  document.getElementById("taxas-box").innerHTML = "<h3>Taxa de comissão por loja (percentual, editável)</h3>"+
+    (lojasTaxa.length? lojasTaxa.map(l=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0">
+      <span style="min-width:130px">${esc(l)}</span>
+      <input type="number" step="0.01" min="0" max="100" value="${taxas[l]??""}" data-loja="${esc(l)}" class="taxa-input" style="max-width:110px">
+      <span class="mut">%</span><button type="button" class="btn-taxa" data-loja="${esc(l)}">Salvar</button></div>`).join("")
+      : '<p class="mut">sem lojas ainda</p>');
+  document.querySelectorAll(".btn-taxa").forEach(b=>b.addEventListener("click", async ()=>{
+    const inp=document.querySelector(`.taxa-input[data-loja="${CSS.escape(b.dataset.loja)}"]`);
+    try{ await api("/api/taxas",{method:"POST", body:JSON.stringify({loja:b.dataset.loja, taxa:parseFloat(inp.value)})});
+      E.taxas[b.dataset.loja]=parseFloat(inp.value); renderMetricas(); toast("Taxa salva."); }catch(e){ toast(e.message); }
+  }));
+  const linhas=(E.cliques.por_oferta||[]).map(r=>{
+    const o=porSlug[r.slug]; const taxa=taxas[r.loja];
+    let est="sem dados";
+    if(o && taxa!==undefined && o.preco) est=brl(r.cliques*o.preco*taxa/100);
+    return [ (o? o.titulo : r.slug), r.cliques+" cliques", (taxa!==undefined? taxa+"%" : "sem taxa"), est ];
+  });
+  document.getElementById("comissao-box").innerHTML = linhas.length
+    ? "<table><tr><th>Oferta</th><th>Cliques de saída</th><th>Taxa</th><th>Comissão estimada</th></tr>"+
+      linhas.map(l=>`<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td>${esc(l[2])}</td><td>${esc(l[3])}</td></tr>`).join("")+"</table>"
+    : '<p class="mut">sem cliques medidos ainda. Os cliques começam a contar a partir desta versão do site.</p>';
+  const desc=m.descartes_hoje||[];
+  document.getElementById("descartes-box").innerHTML = desc.length
+    ? "<table>"+desc.map(d=>`<tr><td>${esc(d.titulo)}</td><td>${esc(d.motivo)}</td></tr>`).join("")+"</table>"
+    : '<p class="mut">sem descartes hoje</p>';
+  const man=m.manutencao_recente||[];
+  document.getElementById("manutencao-box").innerHTML = man.length
+    ? "<table>"+man.map(d=>`<tr><td>${esc(String(d.quando||"").slice(0,10))}</td><td>${esc(d.titulo)}</td><td>${esc(d.acao)}</td><td>${esc(d.motivo)}</td></tr>`).join("")+"</table>"
+    : '<p class="mut">sem registros ainda</p>';
+  document.getElementById("afiliados-box").innerHTML = m.metricas_afiliados_md
+    ? "<pre>"+esc(m.metricas_afiliados_md)+"</pre>"
+    : '<p class="mut">aguardando a primeira varredura semanal de afiliados (arquivo de métricas ainda não existe).</p>';
+}
+
+function renderTrafego(){
+  const c=E.cliques||{};
+  const cards=[["Cliques hoje",c.hoje],["Cliques na semana",c.semana],["Cliques no total",c.total]];
+  document.getElementById("trafego-cards").innerHTML = cards.map(x=>`<div class="num"><b>${x[1]??0}</b><span>${x[0]}</span></div>`).join("");
+  document.getElementById("trafego-origem").innerHTML = tabela((c.por_origem||[]).map(r=>[r.origem, r.cliques]));
+  document.getElementById("trafego-pais").innerHTML = tabela((c.por_pais||[]).map(r=>[r.pais, r.cliques]));
+  document.getElementById("trafego-paginas").innerHTML = tabela((c.por_pagina||[]).map(r=>[r.pagina, r.cliques]));
+  const rec=c.recentes||[];
+  document.getElementById("trafego-recentes").innerHTML = rec.length
+    ? "<table>"+rec.map(r=>`<tr><td>${esc(String(r.quando||"").replace("T"," ").slice(0,16))}</td><td>${esc(r.slug)}</td><td>${esc(r.tipo)}</td><td>${esc(r.origem)}</td><td>${esc(r.pais||"")}</td></tr>`).join("")+"</table>"
+    : '<p class="mut">sem cliques medidos ainda</p>';
+  document.getElementById("google-box").innerHTML =
+    '<p class="mut">Search Console: propriedade sovinaria.com.br verificada. GA4: aguardando dados (a propriedade está em implantação). Quando o GA4 tiver dados, as principais páginas de entrada e as fontes de tráfego orgânico aparecem aqui e no bloco de crescimento.</p>';
+}
+
+function renderCrescimento(){
+  const g=E.crescimento||{};
+  document.getElementById("crescimento-cards").innerHTML =
+    `<div class="num"><b>${g.atual??"sem dados"}</b><span>Membros no canal @rlofertas</span></div>`;
+  const h=g.historico||[];
+  let grafico;
+  if(h.length>=2){
+    const max=Math.max(...h.map(x=>x.membros)), min=Math.min(...h.map(x=>x.membros));
+    const W=640,H=140,px=i=>20+i*(W-40)/(h.length-1), py=v=>H-20-((v-min)/Math.max(1,(max-min)))*(H-40);
+    const pts=h.map((x,i)=>px(i)+","+py(x.membros)).join(" ");
+    grafico=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:640px;background:#f7fafc;border-radius:8px">
+      <polyline points="${pts}" fill="none" stroke="#ff7a1a" stroke-width="2.5"/>
+      ${h.map((x,i)=>`<circle cx="${px(i)}" cy="${py(x.membros)}" r="3.5" fill="#0a2540"><title>${esc(x.data)}: ${x.membros}</title></circle>`).join("")}
+      </svg><p class="mut">${esc(h[0].data)}: ${h[0].membros} membros · ${esc(h[h.length-1].data)}: ${h[h.length-1].membros} membros</p>`;
+  } else {
+    grafico='<p class="mut">aguardando dados: o histórico de membros começou a ser guardado agora e o gráfico aparece a partir do segundo dia de coleta.</p>';
+  }
+  document.getElementById("crescimento-grafico").innerHTML=grafico;
+  const conv=g.convites||[];
+  document.getElementById("convites-box").innerHTML =
+    (conv.length? "<table>"+conv.map(c=>`<tr><td>${esc(c.origem)}</td><td><a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link)}</a></td></tr>`).join("")+"</table>"
+      : '<p class="mut">sem convites carregados ainda</p>')+
+    `<p class="mut" style="margin-top:8px">Total atual de membros do canal: <b>${g.atual??"sem dados"}</b>. O Telegram não expõe pela API quantos membros entraram por cada link de convite; por isso a lista mostra os links nomeados e o total geral, sem inventar números por origem.</p>`;
+  document.getElementById("crescimento-google").innerHTML =
+    '<p class="mut">aguardando dados do GA4. Quando houver, aqui entram as principais páginas de entrada e as fontes de tráfego orgânico (Google, Telegram, Instagram, direto).</p>';
+}
+
+function renderComentarios(){
+  const box=document.getElementById("comentarios-box");
+  const cm=E.comentarios||{};
+  let topo="";
+  if(!cm.admin_configurado){
+    topo=`<div class="aviso"><b>Controle por IP ainda pendente.</b> Para listar o IP de quem comentou, agrupar comentários da mesma pessoa, bloquear por usuário ou IP e apagar comentários, o painel usa a administração do sistema de comentários, que só libera esses dados para um administrador cadastrado. Hoje não há administrador cadastrado. O passo que falta é seu: comentar ou entrar com a sua conta do GitHub em qualquer página de oferta do site. Depois disso o seu identificador é gravado na configuração e o controle completo aparece aqui. Nenhuma conta foi criada por robô.</div>`;
+  }
+  const rec=cm.recentes;
+  let lista;
+  if(Array.isArray(rec)){
+    lista = rec.length? "<table><tr><th>Quando</th><th>Autor</th><th>Página</th><th>Comentário</th></tr>"+
+      rec.map(c=>`<tr><td>${esc(String(c.quando||"").replace("T"," ").slice(0,16))}</td><td>${esc(c.autor)}</td><td>${esc(c.pagina)}</td><td>${esc(c.texto)}</td></tr>`).join("")+"</table>"
+      : '<p class="mut">nenhum comentário público ainda</p>';
+  } else {
+    lista='<p class="mut">não foi possível ler os comentários agora</p>';
+  }
+  box.innerHTML = topo + "<h3>Comentários recentes (públicos)</h3>" + lista +
+    '<p class="mut" style="margin-top:8px">IP, cidade aproximada, agrupamento por pessoa e ações de bloquear e apagar dependem do cadastro de administrador descrito acima.</p>';
+}
+
+function renderSeguranca(){
+  const s=E.seguranca||{};
+  const tent=s.tentativas||[];
+  document.getElementById("tentativas-box").innerHTML =
+    (s.ips_bloqueados && s.ips_bloqueados.length? `<p style="margin-bottom:8px"><b>Endereços bloqueados agora:</b> ${s.ips_bloqueados.map(esc).join(", ")}</p>` : '<p class="mut" style="margin-bottom:8px">nenhum endereço bloqueado agora</p>')+
+    (tent.length? "<table><tr><th>Quando</th><th>Endereço</th><th>Usuário</th><th>Resultado</th></tr>"+
+      tent.map(t=>`<tr><td>${esc(String(t.quando||"").replace("T"," ").slice(0,19))}</td><td>${esc(t.ip)}</td><td>${esc(t.usuario)}</td><td>${t.ok? "entrou":"falhou"}</td></tr>`).join("")+"</table>"
+      : '<p class="mut">nenhuma tentativa registrada</p>');
+  const aud=E.auditoria||[];
+  document.getElementById("auditoria-box").innerHTML = aud.length
+    ? "<table>"+aud.map(a=>`<tr><td>${esc(String(a.quando||"").replace("T"," ").slice(0,19))}</td><td>${esc(a.acao)}</td><td>${esc(a.detalhe)}</td></tr>`).join("")+"</table>"
+    : '<p class="mut">sem ações registradas</p>';
+}
+document.getElementById("form-senha").addEventListener("submit", async (ev)=>{
+  ev.preventDefault();
+  try{
+    await api("/api/senha",{method:"POST", body:JSON.stringify({senha_atual:document.getElementById("s-atual").value, senha_nova:document.getElementById("s-nova").value})});
+    toast("Senha trocada."); ev.target.reset();
+  }catch(e){ toast(e.message); }
+});
+
+(async ()=>{ try{ await carregar(); mostrarApp(); }catch(e){ mostrarLogin(); } })();
+</script>
+</body>
+</html>
